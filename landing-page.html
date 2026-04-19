@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+      (function () {
+        var k = "muzica-theme";
+        try {
+          var s = localStorage.getItem(k);
+          if (s === "dark") document.documentElement.classList.add("dark");
+          else if (s === "light") document.documentElement.classList.remove("dark");
+          else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.classList.add("dark");
+        } catch (e) {}
+      })();
+    </script>
+    <title>Muzica | Music Royalty Distribution On-Chain</title>
+    <meta name="description" content="Buy music assets on-chain. Stem NFTs, track share tokens, transparent splits. Built on Solana." />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Syncopate:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="./landing-page-brutal.css">
+    <link rel="stylesheet" href="./landing-page-window-hero.css">
+    <link rel="stylesheet" href="./landing-page-effects.css">
+    <link rel="stylesheet" href="./theme-toggler.css">
+</head>
+<body>
+    <div class="noise" aria-hidden="true"></div>
+    <div id="cursor"></div>
+
+    <nav class="brutal-nav">
+        <a href="./landing-page.html" class="nav-logo magnetic" style="text-decoration: none;">MUZICA</a>
+        <ul class="nav-menu">
+            <li><a href="#how-it-works" class="nav-link magnetic" data-text="HOW IT WORKS">HOW IT WORKS</a></li>
+            <li><a href="#why-muzica" class="nav-link magnetic" data-text="WHY MUZICA">WHY MUZICA</a></li>
+            <li><a href="./artists.html" class="nav-link magnetic" data-text="ARTISTS">ARTISTS</a></li>
+            <li><a href="#trust" class="nav-link magnetic" data-text="TRUST">TRUST</a></li>
+        </ul>
+        <div style="display: flex; align-items: center;">
+            <button type="button" id="theme-toggler" class="theme-toggler magnetic" aria-label="Toggle theme">
+                <svg class="theme-toggler-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                <svg class="theme-toggler-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+            <button class="cta-btn magnetic" data-connect-button><span>CONNECT WALLET</span></button>
+        </div>
+    </nav>
+
+    <!-- Hero outside scroll-content so ScrollTrigger pin stays fixed to viewport -->
+    <section class="hero hero-window-reveal" id="hero-window">
+        <div class="hero-grid">
+            <div class="hero-main">
+        <svg class="hero-window-filter-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+                <filter id="hero-cloud-filter" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+                    <feTurbulence type="fractalNoise" seed="462" baseFrequency="0.011" numOctaves="5" result="noise1" />
+                    <feTurbulence type="fractalNoise" seed="462" baseFrequency="0.011" numOctaves="2" result="noise2" />
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="20" result="blur1" />
+                    <feDisplacementMap in="blur1" in2="noise1" scale="100" result="cloud1" />
+                    <feMerge>
+                        <feMergeNode in="cloud1" />
+                    </feMerge>
+                </filter>
+            </defs>
+        </svg>
+        <div class="hero-window-reveal-wrap">
+            <div class="hero-motto hero-motto-left">
+                <span class="hero-motto-line" data-motto="1">Music</span>
+                <span class="hero-motto-line" data-motto="2">Royalties</span>
+            </div>
+            <div class="hero-motto hero-motto-right">
+                <span class="hero-motto-line aurora-text" data-motto="3">On</span>
+                <span class="hero-motto-line aurora-text" data-motto="4">Chain</span>
+            </div>
+            <div class="hero-window-frame">
+                <div class="hero-window-view" id="hero-window-view">
+                    <div class="hero-window-sky"></div>
+                    <div class="hero-window-cloud-container" style="filter: url(#hero-cloud-filter);">
+                        <div class="hero-window-cloud hero-window-cloud-main" aria-hidden="true"></div>
+                        <div class="hero-window-cloud hero-window-cloud-a" aria-hidden="true"></div>
+                        <div class="hero-window-cloud hero-window-cloud-b" aria-hidden="true"></div>
+                        <div class="hero-window-cloud hero-window-cloud-c" aria-hidden="true"></div>
+                    </div>
+                    <p class="hero-window-motto" id="hero-window-motto" aria-hidden="true">Royalties reimagined.<br>Transparent. On-chain.</p>
+                </div>
+            </div>
+            <p class="hero-tagline hero-tagline-window">Stem NFTs · Track shares · Transparent splits. <span class="aurora-text">Built on Solana.</span></p>
+            <div class="hero-typing-wrap">
+                <span class="hero-typing" id="hero-typing" data-typing-words='["Transparent", "Fair", "On-Chain", "Yours"]'></span>
+                <span class="hero-typing-cursor" aria-hidden="true">|</span>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat"><span class="number-ticker" data-value="17" data-suffix="">0</span><span class="hero-stat-label">Artists & tracks</span></div>
+                <div class="hero-stat"><span class="number-ticker" data-value="10000" data-suffix=" BPS">0</span><span class="hero-stat-label">Split precision</span></div>
+                <div class="hero-stat"><span class="number-ticker" data-value="2" data-suffix=" rails">0</span><span class="hero-stat-label">NFT + tokens</span></div>
+            </div>
+            <div class="hero-window-cta">
+                <a class="cta-btn cta-btn-primary magnetic" href="#bento"><span>EXPLORE MARKETPLACE</span></a>
+                <button class="cta-btn magnetic" data-connect-button><span>CONNECT WALLET</span></button>
+                <a class="cta-btn cta-btn-outline" href="./README.md">VIEW DOCS</a>
+            </div>
+            <p class="hero-scroll-hint">Scroll to zoom into the view</p>
+        </div>
+            </div>
+        </div>
+        <div class="tape-wrapper tape-wrapper-below-hero">
+            <div class="tape-text">
+                MUZICA ✦ ROYALTY DISTRIBUTION ✦ STEM NFTS ✦ SHARE TOKENS ✦ MUZICA ✦ ROYALTY DISTRIBUTION ✦
+            </div>
+        </div>
+    </section>
+
+    <div id="scroll-content">
+        <section class="section-dark" id="how-it-works">
+            <p class="big-text">
+                WE BUILD <span>MUSIC ASSET RAILS</span> THAT DEFY THE OLD SYSTEM. NO OPACITY. NO GUESSWORK. JUST <span>PURE ON-CHAIN</span> <span>SPLITS</span> AND <span>TRANSPARENT ECONOMICS</span>.
+            </p>
+        </section>
+
+        <section class="section-dark section-steps">
+            <div class="section-inner">
+                <p class="eyebrow">How It Works</p>
+                <h2 class="big-text section-title">DISCOVER · BUY · TRACK</h2>
+                <div class="steps-row">
+                    <div class="step-block">
+                        <span class="step-num">01</span>
+                        <h3>Discover Tracks</h3>
+                        <p>Browse stem NFTs and track share tokens. Compare listings and curve-backed opportunities.</p>
+                    </div>
+                    <div class="step-block">
+                        <span class="step-num">02</span>
+                        <h3>Buy NFT or Shares</h3>
+                        <p>Purchase stem NFTs or fungible track shares on a quadratic bonding curve with slippage protection.</p>
+                    </div>
+                    <div class="step-block">
+                        <span class="step-num">03</span>
+                        <h3>Track & Earn</h3>
+                        <p>Hold positions on-chain. Royalty escrow distributes to contributors by BPS. Auditable, immutable.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-dark section-velocity" id="velocity">
+            <div class="velocity-container">
+                <div class="velocity-row velocity-row-1" aria-hidden="true">
+                    <span class="velocity-text">ROYALTIES ON CHAIN · STEM NFTS · SHARE TOKENS · TRANSPARENT SPLITS ·</span>
+                </div>
+                <div class="velocity-row velocity-row-2" aria-hidden="true">
+                    <span class="velocity-text">MUZICA · DISCOVER · TRADE · EARN · SOLANA ·</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-dark section-two-rails" id="why-muzica">
+            <div class="two-rails-inner">
+                <div class="hero-carousel-panel" id="hero-carousel-panel" aria-label="Scrollable image gallery">
+                    <p class="hero-carousel-title">Tracks</p>
+                    <div class="hero-carousel-track" id="hero-carousel-track">
+                        <div class="hero-carousel-wrapper" id="hero-carousel-wrapper">
+                            <div class="hero-carousel-card" data-title="4 Raws"><img src="./assets/4raws.png" alt="4 Raws" loading="lazy"></div>
+                            <div class="hero-carousel-card" data-title="500 LBS"><img src="./assets/500lbs.png" alt="500 LBS" loading="lazy"></div>
+                            <div class="hero-carousel-card" data-title="In N Out"><img src="./assets/in_out.png" alt="In N Out" loading="lazy"></div>
+                            <div class="hero-carousel-card" data-title="Fukumean"><img src="./assets/fukumean.png" alt="Fukumean" loading="lazy"></div>
+                            <div class="hero-carousel-card" data-title="She's a 10"><img src="./assets/shes_a_10.png" alt="She's a 10" loading="lazy"></div>
+                            <div class="hero-carousel-card" data-title="Show Me Love"><img src="./assets/showmelove.png" alt="Show Me Love" loading="lazy"></div>
+                            <div class="hero-carousel-card" data-title="Flex Up"><img src="./assets/flexup.png" alt="Flex Up" loading="lazy"></div>
+                            <div class="hero-carousel-card" data-title="Bandit"><img src="./assets/bandit.png" alt="Bandit" loading="lazy"></div>
+                            <div class="hero-carousel-card" data-title="Tampa"><img src="./assets/tampa.png" alt="Tampa" loading="lazy"></div>
+                            <div class="hero-carousel-card" data-title="Evil Jordan"><img src="./assets/evil_jordan.png" alt="Evil Jordan" loading="lazy"></div>
+                            <div class="hero-carousel-card" data-title="Kills"><img src="./assets/kills.png" alt="Kills" loading="lazy"></div>
+                            <div class="hero-carousel-card" data-title="DTMF"><img src="./assets/dtmf.png" alt="DTMF" loading="lazy"></div>
+                            <div class="hero-carousel-card" data-title="Cold"><img src="./assets/cold.png" alt="Cold" loading="lazy"></div>
+                            <div class="hero-carousel-card" data-title="Omens"><img src="./assets/omens.png" alt="Omens" loading="lazy"></div>
+                            <div class="hero-carousel-card" data-title="Cigarette"><img src="./assets/cigarette.png" alt="Cigarette" loading="lazy"></div>
+                            <div class="hero-carousel-card" data-title="MarMar"><img src="./assets/Marmar.png" alt="MarMar" loading="lazy"></div>
+                        </div>
+                    </div>
+                    <p class="hero-carousel-hint">Scroll here to browse</p>
+                </div>
+                <div class="two-rails-text">
+                    <p class="big-text">
+                        TWO RAILS.<br>
+                        <span class="aurora-text">ONE PROTOCOL.</span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-dark section-bento" id="bento">
+            <div class="section-inner">
+                <p class="eyebrow">Features</p>
+                <h2 class="big-text section-title">Explore the <span class="aurora-text">marketplace</span></h2>
+                <div class="bento-grid">
+                    <article class="bento-card bento-card-lg">
+                        <div class="bento-card-bg"></div>
+                        <h3>Discover tracks</h3>
+                        <p>Browse stem NFTs and track share tokens from <span class="number-ticker-inline" data-value="17">0</span>+ artists. Compare listings and curve-backed opportunities.</p>
+                        <a href="./artists.html" class="bento-cta">Explore artists →</a>
+                    </article>
+                    <article class="bento-card">
+                        <div class="bento-card-bg"></div>
+                        <h3>Stem NFTs</h3>
+                        <p>Own a share of the master. Permissioned trading, on-chain.</p>
+                        <a href="#how-it-works" class="bento-cta">How it works →</a>
+                    </article>
+                    <article class="bento-card">
+                        <div class="bento-card-bg"></div>
+                        <h3>Share tokens</h3>
+                        <p>Liquid positions on a quadratic bonding curve with slippage protection.</p>
+                        <a href="#how-it-works" class="bento-cta">Learn more →</a>
+                    </article>
+                    <article class="bento-card bento-card-wide">
+                        <div class="bento-card-bg"></div>
+                        <h3>Royalty distribution</h3>
+                        <p>Deposit royalties into escrow; distribute to all contributors by BPS. <span class="aurora-text">Fully auditable.</span></p>
+                        <a href="#trust" class="bento-cta">Trust & mechanics →</a>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-dark">
+            <p class="big-text">
+                STEM NFTS FOR <span class="aurora-text">PERMISSIONED TRADING</span>. BONDING-CURVE TOKENS FOR <span>LIQUIDITY</span>. CONTRIBUTOR SPLITS IN <span class="aurora-text">BASIS POINTS</span>. FEE CEILINGS AND GUARDRAILS. <span class="aurora-text">BUILT ON SOLANA</span>.
+            </p>
+        </section>
+
+        <section class="section-dark" id="trust">
+            <div class="section-inner">
+                <p class="eyebrow">Trust</p>
+                <h2 class="big-text section-title">PROTOCOL CONSTRAINTS.<br><span>NOT MARKETING.</span></h2>
+                <div class="trust-row">
+                    <div class="trust-block"><strong>BPS invariant</strong> — Splits sum to 10,000.</div>
+                    <div class="trust-block"><strong>Contributor bounds</strong> — Up to 16 per track.</div>
+                    <div class="trust-block"><strong>Fee ceiling</strong> — Protocol maximum enforced.</div>
+                    <div class="trust-block"><strong>Slippage protection</strong> — Max/min lamport checks.</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-dark" style="justify-content: center; text-align: center;">
+            <p class="big-text">
+                <span>READY TO EXPLORE?</span><br>
+                Connect your wallet. Discover music upside.
+            </p>
+            <button class="cta-btn magnetic cta-btn--center" data-connect-button><span>CONNECT WALLET</span></button>
+        </section>
+
+        <footer class="brutal-footer">
+            <h2 class="footer-logo"><a href="./landing-page.html" style="color: inherit; text-decoration: none;">MUZICA</a></h2>
+            <p><a href="./artists.html" style="color: inherit; opacity: 0.8;">Artists</a> · <a href="./artists-carousel.html" style="color: inherit; opacity: 0.8;">Carousel</a> · <a href="./README.md" style="color: inherit; opacity: 0.8;">Docs</a></p>
+            <p class="footer-built-on">Built on <a href="https://solana.com" target="_blank" rel="noopener noreferrer" style="color: inherit; opacity: 0.9; text-decoration: underline; text-underline-offset: 0.2em;">Solana</a></p>
+            <p>© 2026</p>
+        </footer>
+    </div>
+
+    <div class="toast" aria-live="polite" data-toast></div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="./theme-toggler.js"></script>
+    <script src="./landing-page-brutal.js"></script>
+    <script src="./landing-page-window-hero-reveal.js"></script>
+    <script src="./landing-page-effects.js"></script>
+    <script src="./landing-page.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,402 @@
+/* Window hero: porthole with frame image, cloud animation inside, scroll reveal + zoom */
+
+.hero-window-reveal {
+  position: relative;
+  min-height: 100vh;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  position: absolute;
+  inset: 0;
+  min-height: 100vh;
+  z-index: 2;
+}
+
+.hero-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 12rem 1rem 5rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.hero-main .hero-window-reveal-wrap {
+  padding: 0;
+}
+
+/* Carousel: no scrollbar, smooth scroll contained in its section (used in section-two-rails) */
+.hero-carousel-panel {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 70vh;
+  max-height: 560px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--section-bg);
+  display: flex;
+  flex-direction: column;
+  contain: layout style;
+  isolation: isolate;
+}
+
+.hero-carousel-track {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  /* Hide scrollbar; scroll only via wheel when hovering this panel */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.hero-carousel-track::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.hero-carousel-wrapper {
+  padding: 1.5rem 1rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.hero-carousel-card {
+  width: 100%;
+  max-width: 200px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  background: var(--bg);
+}
+
+.hero-carousel-card img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  display: block;
+}
+
+.hero-carousel-card::after {
+  content: attr(data-title);
+  display: block;
+  padding: 0.5rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.hero-carousel-title {
+  margin: 0;
+  padding: 1rem 1rem 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-heading);
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.hero-carousel-hint {
+  padding: 0.75rem 1rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .section-two-rails .two-rails-inner {
+    grid-template-columns: 1fr;
+  }
+  .section-two-rails .hero-carousel-panel {
+    max-height: 50vh;
+  }
+  .two-rails-text {
+    text-align: center;
+    justify-self: center;
+  }
+}
+
+.hero-window-reveal-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+  z-index: 2;
+}
+
+/* Frame: uses your window image as background; view sits in center */
+.hero-window-frame {
+  position: relative;
+  width: min(88vw, 540px);
+  height: min(88vw, 540px);
+  flex-shrink: 0;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: #1a1510;
+  background-image: url("./assets/window-frame.png");
+  border-radius: 50%;
+  perspective: 600px;
+  transform-style: preserve-3d;
+  box-shadow:
+    0 0 0 8px rgba(180, 140, 80, 0.5),
+    0 0 0 12px rgba(60, 50, 30, 0.8),
+    inset 0 0 60px rgba(0, 0, 0, 0.4),
+    0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* Filter SVG: hidden, used by cloud container */
+.hero-window-filter-svg {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Circular viewport: zoom target (we scale this on scroll to go "into" the window) */
+.hero-window-view {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 1;
+  background: var(--hero-window-view-bg);
+  transform: translate(-50%, -50%) translateZ(0);
+  transform-origin: center center;
+  will-change: transform;
+  transition: background 0.4s ease;
+}
+
+/* Sky: light blue in light theme, grey (stormy) in dark theme */
+.hero-window-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    var(--hero-window-sky-start) 0%,
+    var(--hero-window-sky-mid) 50%,
+    var(--hero-window-sky-end) 100%
+  );
+  z-index: 0;
+  transition: background 0.4s ease;
+}
+
+/* Cloud container: applies SVG filter for animated clouds */
+.hero-window-cloud-container {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Clouds: animated with SVG filter (feTurbulence + feDisplacementMap) for organic cloud motion */
+.hero-window-cloud {
+  position: absolute;
+  background: var(--hero-window-cloud);
+  border-radius: 50%;
+  border: none;
+  outline: none;
+  will-change: transform;
+  box-shadow: 0 0 40px var(--hero-window-cloud-shadow);
+  transition: background 0.4s ease, box-shadow 0.4s ease;
+}
+
+.hero-window-cloud-main {
+  width: 55%;
+  height: 22%;
+  top: 38%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: hero-window-cloud-float-center 22s ease-in-out infinite, hero-window-cloud-pulse 8s ease-in-out infinite;
+}
+
+.hero-window-cloud-a {
+  width: 28%;
+  height: 12%;
+  top: 18%;
+  left: 12%;
+  animation: hero-window-cloud-float 20s ease-in-out infinite 0.5s;
+}
+
+.hero-window-cloud-b {
+  width: 24%;
+  height: 10%;
+  top: 58%;
+  left: 70%;
+  animation: hero-window-cloud-float 24s ease-in-out infinite -2s;
+}
+
+.hero-window-cloud-c {
+  width: 20%;
+  height: 9%;
+  top: 22%;
+  left: 68%;
+  animation: hero-window-cloud-float 18s ease-in-out infinite -4s;
+}
+
+@keyframes hero-window-cloud-float {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(4%, -3%); }
+  50% { transform: translate(-3%, 2%); }
+  75% { transform: translate(2%, 3%); }
+}
+
+@keyframes hero-window-cloud-float-center {
+  0%, 100% { transform: translate(-50%, -50%) translate(0, 0); }
+  25% { transform: translate(-50%, -50%) translate(4%, -3%); }
+  50% { transform: translate(-50%, -50%) translate(-3%, 2%); }
+  75% { transform: translate(-50%, -50%) translate(2%, 3%); }
+}
+
+.hero-window-cloud-a,
+.hero-window-cloud-b,
+.hero-window-cloud-c {
+  transform: translate(0, 0);
+}
+
+/* Motto inside window: appears on zoom, block black letters, centered */
+.hero-window-motto {
+  position: absolute;
+  top: 55%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 90%;
+  z-index: 2;
+  margin: 0;
+  font-family: "Syncopate", sans-serif;
+  font-size: clamp(0.75rem, 2.2vw, 1.1rem);
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #0a0a0a;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.4);
+  pointer-events: none;
+}
+
+@keyframes hero-window-cloud-pulse {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 1; }
+}
+
+/* Motto around the window */
+.hero-window-reveal .hero-motto {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.hero-window-reveal .hero-motto-left {
+  left: 2%;
+  text-align: right;
+}
+
+.hero-window-reveal .hero-motto-right {
+  right: 2%;
+  text-align: left;
+}
+
+.hero-window-reveal .hero-motto-line {
+  display: block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.35rem, 3.5vw, 2.75rem);
+  font-weight: 700;
+  color: var(--text-heading, #fff);
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .hero-window-reveal .hero-motto-line {
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* CTAs below window: clear separation from moving tape */
+.hero-window-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 2rem;
+  z-index: 3;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  background: var(--hero-cta-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.hero-window-cta .cta-btn {
+  cursor: pointer;
+}
+
+.cta-btn-outline {
+  background: transparent !important;
+  color: var(--text-heading, #fff) !important;
+  border: 2px solid var(--border) !important;
+  text-decoration: none;
+}
+
+.cta-btn-outline:hover {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+.cta-btn-outline::after {
+  display: none;
+}
+
+.tape-wrapper-below-hero {
+  position: absolute;
+  bottom: 0;
+  left: -10%;
+  width: 120%;
+  z-index: 1;
+}
+

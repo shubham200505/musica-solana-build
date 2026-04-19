@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function () {
+      try {
+        var s = localStorage.getItem("muzica-theme");
+        if (s === "dark") document.documentElement.classList.add("dark");
+        else if (s === "light") document.documentElement.classList.remove("dark");
+        else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.classList.add("dark");
+      } catch (e) {}
+    })();
+  </script>
+  <title>Artists & Tracks | Muzica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.bunny.net/css?family=just-me-again-down-here:400" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Syncopate:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./theme-toggler.css">
+  <style>
+    @property --rotate {
+      syntax: "<number>";
+      inherits: true;
+      initial-value: 0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      color-scheme: light dark;
+      --bg-dark: rgb(16, 24, 40);
+      --bg-light: rgb(248, 244, 238);
+      --txt-light: rgb(10, 10, 10);
+      --txt-dark: rgb(245, 245, 245);
+      --line-light: rgba(0 0 0 / .25);
+      --line-dark: rgba(255 255 255 / .25);
+      --clr-bg: light-dark(var(--bg-light), var(--bg-dark));
+      --clr-txt: light-dark(var(--txt-light), var(--txt-dark));
+      --clr-lines: light-dark(var(--line-light), var(--line-dark));
+      --mouse-color: var(--clr-txt);
+    }
+
+    body {
+      background-color: var(--clr-bg);
+      color: var(--clr-txt);
+      min-height: 100svh;
+      margin: 0;
+      padding: 0;
+      font-family: Manrope, system-ui, sans-serif;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    html.dark body { background: var(--bg-dark); color: var(--txt-dark); }
+    html:not(.dark) body { background: var(--bg-light); color: var(--txt-light); }
+
+    .page-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      z-index: 100;
+      background: rgba(16, 24, 40, 0.9);
+      border-bottom: 1px solid var(--line-dark);
+    }
+    .page-header a { color: var(--clr-txt); text-decoration: none; font-weight: 600; }
+    .page-header .logo { font-family: Syncopate, sans-serif; font-weight: 700; letter-spacing: 0.1em; }
+    html:not(.dark) .page-header { background: rgba(248, 244, 238, 0.95); border-bottom-color: var(--line-light); }
+    html:not(.dark) .page-header a { color: var(--txt-light); }
+
+    .carousel-section {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: calc(100svh - 56px);
+      padding-top: 56px;
+      padding-left: max(1rem, 5vw);
+      padding-right: 2rem;
+      gap: 3rem;
+      box-sizing: border-box;
+    }
+
+    .carousel-section .carousel-label {
+      flex-shrink: 0;
+      max-width: 280px;
+      font-family: Syncopate, sans-serif;
+      font-size: clamp(0.9rem, 2vw, 1.1rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.4;
+      color: var(--clr-txt);
+      opacity: 0.9;
+    }
+
+    .carousel-section .carousel-label strong {
+      display: block;
+      font-size: clamp(1.2rem, 3vw, 1.6rem);
+      margin-bottom: 0.5rem;
+    }
+
+    .wrapper {
+      --card-border-radius: 14px;
+      --cards: 51;
+      --card-width: max(140px, 18vw);
+      --card-height: calc(var(--card-width) * 6 / 4);
+      --radius: calc(var(--card-width) * var(--cards) / (2 * 3.1416));
+      font-family: 'Just Me Again Down Here', cursive;
+      position: relative;
+      flex-shrink: 0;
+      width: calc(var(--radius) * 2);
+      height: calc(var(--radius) * 2);
+      transform-origin: center center;
+      transform: rotate(calc(var(--rotate) * 360deg));
+      transition: transform 300ms linear;
+      z-index: 1;
+      cursor: grab;
+    }
+    .wrapper:active { cursor: grabbing; }
+
+    .wrapper > div {
+      --card-i: sibling-index();
+      --card-offset-radius: circle(var(--radius) at 50% 50%);
+      --card-offset-distance: calc((var(--card-i) - 1) / var(--cards) * 100%);
+      --card-phase: calc((var(--card-i) - 1) / var(--cards) - 0.75);
+      --card-pos: mod(calc(var(--card-phase) + var(--rotate) + 1), 1);
+      --card-dist: min(var(--card-pos), calc(1 - var(--card-pos)));
+      --card-grayscale: clamp(0, calc(var(--card-dist) * var(--cards)), 1);
+      --card-opacity: calc(1 - (var(--card-dist) / 0.15));
+      --card-focus-range: .1;
+      --card-max-blur: 7px;
+      --card-norm-dist: min(var(--card-dist), var(--card-focus-range));
+      --card-blur-progress: calc(var(--card-norm-dist) / var(--card-focus-range));
+      --card-blur: calc(var(--card-blur-progress) * var(--card-max-blur));
+      --caption-active: clamp(0, 1 - (var(--card-dist) / 0.001), 1);
+      --caption-opacity: var(--caption-active);
+      --caption-y: calc(-150px * (1 - var(--caption-active)));
+
+      filter: blur(var(--card-blur)) grayscale(var(--card-grayscale));
+      opacity: var(--card-opacity);
+      container: size;
+      offset-path: var(--card-offset-radius);
+      offset-distance: var(--card-offset-distance);
+      offset-rotate: auto;
+      offset-anchor: 50% 100%;
+      position: absolute;
+      width: var(--card-width);
+      aspect-ratio: 4/6;
+      border-radius: var(--card-border-radius);
+      transition: all 300ms ease-in-out;
+      transform-origin: center calc(var(--card-height) * 2 * -1);
+      cursor: pointer;
+    }
+
+    .wrapper > div::after {
+      content: attr(data-title);
+      position: absolute;
+      top: 100%;
+      left: 1rem;
+      opacity: var(--caption-opacity);
+      translate: 0 var(--caption-y);
+      font-size: clamp(0.9rem, 2vw + 0.045rem, 1.4rem);
+      z-index: -1;
+      transition: opacity 300ms ease-in-out, translate 300ms ease-in-out;
+      font-family: 'Just Me Again Down Here', cursive;
+    }
+
+    .wrapper > div > img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: inherit;
+      display: block;
+      pointer-events: none;
+    }
+
+    .mouse-icon {
+      position: fixed;
+      bottom: 1rem;
+      left: 50%;
+      translate: -50% 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--mouse-color);
+      z-index: 50;
+      pointer-events: none;
+    }
+    .mouse-icon .hint {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      opacity: 0.8;
+      margin-top: 0.25rem;
+    }
+
+    /* Detail overlay (click to open) */
+    .detail-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.92);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .detail-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .detail-overlay .detail-content {
+      max-width: 520px;
+      padding: 2rem;
+      color: #fff;
+    }
+    .detail-overlay .detail-number { font-size: 0.75rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.6); margin-bottom: 0.5rem; }
+    .detail-overlay .detail-title { font-size: clamp(1.5rem, 4vw, 2.5rem); font-weight: 700; margin-bottom: 0.5rem; }
+    .detail-overlay .detail-description { font-size: 1rem; line-height: 1.6; color: rgba(255,255,255,0.88); }
+    .detail-close {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      width: 48px;
+      height: 48px;
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      z-index: 201;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .detail-overlay.active ~ .detail-close {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .detail-close:hover { opacity: 0.8; }
+    .detail-close svg { width: 100%; height: 100%; display: block; }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <a href="./landing-page.html">← Back</a>
+    <span class="logo">MUZICA</span>
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <button type="button" id="theme-toggler" class="theme-toggler" aria-label="Toggle theme">
+        <svg class="theme-toggler-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="theme-toggler-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <a href="./artists.html">Gallery</a>
+    </div>
+  </header>
+
+  <section class="carousel-section">
+    <div class="wrapper" id="carousel-wrapper" style="--cards: 51;" title="Hover and scroll or drag to rotate"></div>
+    <div class="carousel-label">
+      <strong>Artists & Tracks</strong>
+      Hover over the carousel and scroll or drag to move through the covers.
+    </div>
+  </section>
+
+  <div class="detail-overlay" id="detail-overlay">
+    <div class="detail-content">
+      <div class="detail-number" id="detail-number">01</div>
+      <h2 class="detail-title" id="detail-title">Track Title</h2>
+      <p class="detail-description" id="detail-description"></p>
+    </div>
+  </div>
+  <button type="button" class="detail-close" id="detail-close" aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+  </button>
+
+  <div class="mouse-icon" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3v4M8 26l4 4 4-4">
+        <animateTransform attributeName="transform" type="translate" values="0 0; 0 4; 0 0" dur="1s" repeatCount="indefinite"/>
+      </path>
+    </svg>
+    <div class="hint">Hover carousel + scroll</div>
+  </div>
+
+  <script src="./theme-toggler.js"></script>
+  <script>
+    (function () {
+      var ASSETS = "assets/";
+      var songData = [
+        { number: "01", title: "4 Raws", artist: "EsDeeKid", description: "EsDeeKid is an English rapper from Liverpool. \"4 Raws\" is the third single from his debut album Rebel (2025)—a coming-of-age track about street life and upward mobility that went viral on TikTok and charted internationally.", imageUrl: ASSETS + "4raws.png" },
+        { number: "02", title: "500.0 LBS", artist: "Lil Tecca", description: "Lil Tecca is an American rapper known for melodic drill-influenced hits. \"500lbs\" dropped July 2023 as the second single from Tec, produced by Rio Leyva and Taz Taylor; it went Gold and peaked at #51 on the Hot 100.", imageUrl: ASSETS + "500lbs.png" },
+        { number: "03", title: "In N Out", artist: "Latto feat. City Girls", description: "Latto is an American rapper from Atlanta; City Girls are a hip-hop duo from Miami. \"In N Out\" was released October 2020 from Latto's debut album Queen of da Souf, produced by Murda Beatz.", imageUrl: ASSETS + "in_out.png" },
+        { number: "04", title: "Fukumean", artist: "Gunna", description: "Gunna is an American rapper from Atlanta, signed to Young Thug's YSL. \"Fukumean\" is from his 2023 album A Gift & a Curse; it went viral on TikTok, peaked at #7 on the UK chart, and showcases his signature melodic flow.", imageUrl: ASSETS + "fukumean.png" },
+        { number: "05", title: "SHE'S A 10 BUT...", artist: "ARTAN & Spencer Elmer", description: "ARTAN and Spencer Elmer are contemporary hip-hop/R&B artists. The track's clean, bright cover and candid title typify the modern viral single—bold typography and a relatable hook.", imageUrl: ASSETS + "shes_a_10.png" },
+        { number: "06", title: "Show Me Love", artist: "Robin S.", description: "Robin S. (Robin Stone) is an American singer who defined 90s house with \"Show Me Love.\" The 1993 StoneBridge remix topped US dance charts and went Gold; it remains one of the greatest dance songs of all time.", imageUrl: ASSETS + "showmelove.png" },
+        { number: "07", title: "Flex Up", artist: "Lil Yachty feat. Future & Playboi Carti", description: "Lil Yachty, Future, and Playboi Carti link up on \"Flex Up,\" from Lil Boat 3.5 (November 2020). The track is a trap anthem about flaunting wealth and lifestyle over hard-hitting production.", imageUrl: ASSETS + "flexup.png" },
+        { number: "08", title: "Bandit", artist: "Juice WRLD & NBA YoungBoy", description: "\"Bandit\" (October 2019) was Juice WRLD's last single released in his lifetime. The Nick Mira–produced collab with NBA YoungBoy peaked at #10 on the Hot 100 and later appeared on Death Race for Love.", imageUrl: ASSETS + "bandit.png" },
+        { number: "09", title: "Tampa", artist: "Filho do Zua", description: "Filho do Zua is a prominent Angolan artist in Kizomba and Semba. \"Tampa\" (2025) embodies the romantic, rhythmic, and often melancholic sound that has made him a staple of Lusophone African music.", imageUrl: ASSETS + "tampa.png" },
+        { number: "10", title: "Evil Jordan", artist: "Playboi Carti", description: "Playboi Carti is an influential rapper known for experimental trap and vampiric aesthetics. \"Evil J0rdan\" is from his third album Music (2025); he first shared it on Instagram in January 2024 with a Hello Kitty mug visual.", imageUrl: ASSETS + "evil_jordan.png" },
+        { number: "11", title: "Kills", artist: "Lil Ugly Mane", description: "Lil Ugly Mane (Travis Miller) is an American rapper and producer known for Memphis-inspired horrorcore, noise, and avant-garde hip-hop. His work pairs dark, atmospheric production with raw, introspective lyrics.", imageUrl: ASSETS + "kills.png" },
+        { number: "12", title: "DTMF", artist: "Bad Bunny", description: "Bad Bunny is a Puerto Rican superstar and one of the biggest artists in the world. \"DTMF\" (Debí Tirar Más Fotos) is from his 2025 album of the same name—it blends plena, rap, and reggaeton and hit #1 globally.", imageUrl: ASSETS + "dtmf.png" },
+        { number: "13", title: "Cold", artist: "Maroon 5 feat. Future", description: "Maroon 5 teamed with Future for \"Cold\" (February 2017), the second single from Red Pill Blues. The mid-tempo pop ballad about growing apart peaked at #16 on the Hot 100 and blends electronic and hip-hop.", imageUrl: ASSETS + "cold.png" },
+        { number: "14", title: "Omens", artist: "Lamb of God", description: "Lamb of God are American metal pioneers from Richmond, Virginia. Their album Omens (2022) debuted at #15 on the Billboard 200 and delivers the band's signature groove-metal and thrash intensity.", imageUrl: ASSETS + "omens.png" },
+        { number: "15", title: "Cigarette", artist: "Juice WRLD", description: "Juice WRLD's \"Cigarettes\" appeared on Fighting Demons (2022). The Nick Mira–produced track, which first leaked in 2018, deals with loneliness and addiction and charted in the UK and New Zealand.", imageUrl: ASSETS + "cigarette.png" },
+        { number: "16", title: "MarMar", artist: "MarMar", description: "MarMar (Mario Pedron) is an American electronic producer known for chill house and electronica. His work balances danceable grooves with sentimental melodies, as on tracks like \"Try\" and \"Lost In A Crowd.\"", imageUrl: ASSETS + "Marmar.png" },
+        { number: "17", title: "Dedication 3", artist: "Lil Wayne", description: "Lil Wayne's Dedication 3 (2008) is the third installment in his Gangsta Grillz series with DJ Drama. The mixtape features Young Money artists and heavy auto-tune; it includes \"Stuntin'\" with Drake and \"Still I Rise\" with Nicki Minaj.", imageUrl: ASSETS + "dedication3.png" },
+      ];
+
+      var wrapper = document.getElementById("carousel-wrapper");
+      var overlay = document.getElementById("detail-overlay");
+      var detailNumber = document.getElementById("detail-number");
+      var detailTitle = document.getElementById("detail-title");
+      var detailDescription = document.getElementById("detail-description");
+      var closeBtn = document.getElementById("detail-close");
+      var PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Crect fill='%23151515' width='400' height='400'/%3E%3C/svg%3E";
+
+      var REPEATS = 3;
+      for (var r = 0; r < REPEATS; r++) {
+        songData.forEach(function (song, i) {
+          var idx = r * songData.length + i;
+          var div = document.createElement("div");
+          div.setAttribute("data-title", song.title);
+          div.setAttribute("data-index", String(i));
+          div.style.setProperty("--card-i", String(idx + 1));
+          var img = document.createElement("img");
+          img.src = song.imageUrl;
+          img.alt = song.title;
+          img.onerror = function () { this.onerror = null; this.src = PLACEHOLDER; };
+          div.appendChild(img);
+          wrapper.appendChild(div);
+        });
+      }
+
+      function openDetail(index) {
+        var s = songData[index % songData.length];
+        if (!s) return;
+        detailNumber.textContent = s.number;
+        detailTitle.textContent = s.title;
+        detailDescription.textContent = (s.artist ? s.artist + " — " : "") + s.description;
+        overlay.classList.add("active");
+      }
+
+      function closeDetail() {
+        overlay.classList.remove("active");
+      }
+
+      wrapper.addEventListener("click", function (e) {
+        var card = e.target.closest(".wrapper > div");
+        if (card) {
+          var index = parseInt(card.getAttribute("data-index"), 10);
+          if (!isNaN(index)) openDetail(index);
+        }
+      });
+
+      closeBtn.addEventListener("click", closeDetail);
+      overlay.addEventListener("click", function (e) { if (e.target === overlay) closeDetail(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDetail(); });
+
+      /* Hover-only scroll: drive --rotate with wheel or drag over wrapper */
+      var CARDS = 51;
+      var rotate = 0;
+      var dragging = false;
+      var startX = 0;
+      var startRotate = 0;
+
+      function setRotate(value) {
+        rotate = ((value % 1) + 1) % 1;
+        wrapper.style.setProperty("--rotate", String(rotate));
+      }
+
+      wrapper.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        setRotate(rotate + e.deltaY * 0.0008);
+      }, { passive: false });
+
+      wrapper.addEventListener("mousedown", function (e) {
+        if (e.button !== 0) return;
+        dragging = true;
+        startX = e.clientX;
+        startRotate = rotate;
+      });
+      document.addEventListener("mousemove", function (e) {
+        if (!dragging) return;
+        var dx = e.clientX - startX;
+        setRotate(startRotate + dx * 0.002);
+      });
+      document.addEventListener("mouseup", function () { dragging = false; });
+
+      wrapper.style.setProperty("--rotate", "0");
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+/* Animated theme toggler - visible in both themes */
+.theme-toggler {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0 0 0 1rem;
+  border: 1px solid var(--border, rgba(255,255,255,0.2));
+  border-radius: 10px;
+  background: var(--section-bg, rgba(255,255,255,0.08));
+  color: var(--text-heading, var(--clr-txt, #fff));
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+html.dark .theme-toggler {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.theme-toggler:hover {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+
+.theme-toggler svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.theme-toggler .theme-toggler-sun,
+.theme-toggler .theme-toggler-moon {
+  display: none;
+}
+
+html.dark .theme-toggler .theme-toggler-sun {
+  display: block;
+}
+
+html:not(.dark) .theme-toggler .theme-toggler-moon {
+  display: block;
+}
+
+/* View Transitions API - circular reveal */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

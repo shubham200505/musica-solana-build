@@ -1,0 +1,25 @@
+# Artists gallery cover images
+
+Copy your 17 cover images into this folder (project root: assets/).
+
+Rename or save as these filenames so the gallery finds them:
+
+  4raws.jpg
+  500lbs.jpg
+  in_out.jpg
+  fukumean.jpg
+  shes_a_10.
+  showmelove.jpg
+  flexup.jpg
+  bandit.jpg
+  tampa.jpg
+  evil_jordan.jpg
+  kills.jpg
+  dtmf.jpg
+  cold.jpg
+  omens.jpg
+  cigarette.jpg
+  Marmar.jpg
+  dedication3.jpg
+
+Serve the site from the project root (e.g. npx serve . -l 4173) and open /muzica/landing-page.html so that ../assets/ resolves correctly.

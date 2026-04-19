@@ -1,0 +1,463 @@
+/* Artists gallery – standalone page, match reference: dark grid, control bar */
+:root {
+  --ag-bg: #0c0c0c;
+  --ag-card-bg: #1a1a1a;
+  --ag-border: rgba(255, 255, 255, 0.08);
+  --ag-text: #ffffff;
+  --ag-text-muted: rgba(255, 255, 255, 0.6);
+  --ag-accent: #e0e0e0;
+  --ag-header-bg: rgba(12, 12, 12, 0.9);
+  --ag-overlay-bg: rgba(0, 0, 0, 0.95);
+}
+
+html:not(.dark) .artists-gallery-section,
+html:not(.dark) body {
+  --ag-bg: #f0f0ec;
+  --ag-card-bg: #ffffff;
+  --ag-border: rgba(0, 0, 0, 0.1);
+  --ag-text: #1a1a1a;
+  --ag-text-muted: rgba(0, 0, 0, 0.6);
+  --ag-accent: #2a2a2a;
+  --ag-header-bg: rgba(240, 240, 236, 0.95);
+  --ag-overlay-bg: rgba(255, 255, 255, 0.97);
+}
+
+html:not(.dark) .ag-page-header {
+  background: var(--ag-header-bg);
+  border-bottom-color: var(--ag-border);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Manrope", sans-serif;
+  background: var(--ag-bg);
+  color: var(--ag-text);
+  min-height: 100vh;
+  overflow: hidden;
+  cursor: grab;
+}
+
+body.ag-dragging {
+  cursor: grabbing;
+}
+
+body.ag-zoom-mode {
+  cursor: default;
+}
+
+/* Page header */
+.ag-page-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  z-index: 1000;
+  background: var(--ag-header-bg);
+  border-bottom: 1px solid var(--ag-border);
+  color: var(--ag-text);
+}
+
+.ag-back {
+  color: var(--ag-text-muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ag-back:hover {
+  color: var(--ag-text);
+}
+
+.ag-logo {
+  font-family: "Syncopate", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ag-text);
+}
+
+.ag-carousel-link {
+  color: var(--ag-text-muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ag-carousel-link:hover {
+  color: var(--ag-text);
+}
+
+.ag-header-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ag-page-header .theme-toggler {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--ag-border);
+  color: var(--ag-text);
+}
+
+.ag-page-header .theme-toggler:hover {
+  background: var(--ag-accent);
+  color: var(--ag-bg);
+  border-color: var(--ag-accent);
+}
+
+html:not(.dark) .ag-page-header .theme-toggler {
+  background: rgba(0, 0, 0, 0.06);
+  border-color: var(--ag-border);
+  color: var(--ag-text);
+}
+
+html:not(.dark) .ag-page-header .theme-toggler:hover {
+  background: var(--ag-accent);
+  color: #fff;
+}
+
+/* Gallery section – full viewport below header */
+.artists-gallery-section {
+  position: fixed;
+  top: 56px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--ag-bg);
+  z-index: 0;
+}
+
+.ag-viewport {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  cursor: grab;
+}
+
+.ag-canvas-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+  isolation: isolate;
+}
+
+.ag-grid-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Card – match reference: dark rounded, image area, title at bottom */
+.ag-grid-item {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  background: var(--ag-card-bg);
+  border-radius: 12px;
+  cursor: pointer;
+  will-change: transform, opacity;
+  z-index: 1;
+  overflow: hidden;
+  border: 1px solid var(--ag-border);
+  transition: box-shadow 0.25s ease;
+}
+
+.ag-grid-item:hover {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.ag-grid-item.ag-selected {
+  z-index: 2;
+}
+
+.ag-grid-item .ag-card-img-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(100% - 52px);
+  background: #151515;
+  overflow: hidden;
+}
+
+.ag-grid-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.ag-grid-item img.ag-img-error {
+  opacity: 0;
+}
+
+.ag-grid-item .ag-card-label {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ag-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  pointer-events: none;
+}
+
+.ag-grid-item .ag-card-title {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 52px;
+  padding: 0 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ag-card-bg);
+  color: var(--ag-text);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+  border-top: 1px solid var(--ag-border);
+}
+
+/* Split screen (detail view) */
+.ag-split-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  z-index: 10002;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ag-split-screen.ag-active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.ag-split-left,
+.ag-split-right {
+  position: relative;
+  width: 50vw;
+  height: 100vh;
+  background: var(--ag-overlay-bg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+
+.ag-zoom-target {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.ag-title-overlay {
+  position: fixed;
+  bottom: 40px;
+  left: 40px;
+  color: var(--ag-text);
+  z-index: 10004;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ag-slide-number {
+  font-family: "Syncopate", sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  margin-bottom: 0.5rem;
+  color: var(--ag-text-muted);
+}
+
+.ag-slide-title h2 {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+  max-width: 400px;
+  color: var(--ag-text);
+}
+
+.ag-slide-description {
+  max-width: 400px;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ag-text-muted);
+}
+
+.ag-description-line {
+  display: block;
+  margin: 0 0 0.25rem;
+}
+
+.ag-close-button {
+  position: fixed;
+  top: 50%;
+  right: 24px;
+  width: 64px;
+  height: 64px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10003;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(40px, -50%);
+  color: var(--ag-text);
+}
+
+.ag-close-button.ag-active {
+  pointer-events: all;
+}
+
+.ag-close-button:hover {
+  opacity: 0.8;
+}
+
+.ag-close-button svg {
+  width: 64px;
+  height: 64px;
+  transform: rotate(180deg);
+}
+
+.ag-close-button svg path {
+  fill: currentColor;
+}
+
+.ag-scaling-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10001;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.ag-scaling-overlay img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Control bar – match reference: 60% • ZOOM OUT • NORMAL • ZOOM IN • FIT */
+.ag-controls {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0;
+  z-index: 10005;
+  opacity: 0;
+  transition: left 0.5s ease, opacity 0.4s ease;
+}
+
+.ag-controls.ag-visible {
+  opacity: 1;
+}
+
+.ag-controls.ag-split-mode {
+  left: 75%;
+}
+
+.ag-percentage {
+  background: var(--ag-card-bg);
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ag-text);
+  min-width: 4em;
+  text-align: center;
+  margin-right: 1rem;
+  border: 1px solid var(--ag-border);
+}
+
+.ag-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  background: var(--ag-card-bg);
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--ag-border);
+}
+
+.ag-switch-btn {
+  background: none;
+  border: none;
+  color: var(--ag-text-muted);
+  padding: 0.4rem 0.6rem;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-family: inherit;
+  transition: color 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ag-switch-btn:hover {
+  color: var(--ag-text);
+}
+
+.ag-switch-btn.ag-switch-btn-current {
+  color: var(--ag-text);
+}
+
+.ag-indicator-dot {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+@media (max-width: 768px) {
+  .ag-grid-item {
+    width: 220px;
+    height: 220px;
+  }
+  .ag-grid-item .ag-card-title {
+    height: 48px;
+    font-size: 12px;
+  }
+  .ag-grid-item .ag-card-img-wrap {
+    height: calc(100% - 48px);
+  }
+}

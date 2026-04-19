@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        try {
+          var s = localStorage.getItem("muzica-theme");
+          if (s === "dark") document.documentElement.classList.add("dark");
+          else if (s === "light") document.documentElement.classList.remove("dark");
+          else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.classList.add("dark");
+        } catch (e) {}
+      })();
+    </script>
+    <title>Artists & Tracks | Muzica</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./artists-gallery.css" />
+    <link rel="stylesheet" href="./theme-toggler.css" />
+  </head>
+  <body>
+    <header class="ag-page-header">
+      <a href="./landing-page.html" class="ag-back">← Back</a>
+      <span class="ag-logo">MUZICA</span>
+      <div class="ag-header-right">
+        <button type="button" id="theme-toggler" class="theme-toggler" aria-label="Toggle theme">
+          <svg class="theme-toggler-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="theme-toggler-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <a href="./artists-carousel.html" class="ag-carousel-link">Carousel</a>
+      </div>
+    </header>
+
+    <div id="artists" class="artists-gallery-section">
+      <div class="ag-viewport" id="ag-viewport">
+        <div class="ag-canvas-wrapper" id="ag-canvas-wrapper">
+          <div class="ag-grid-container" id="ag-grid-container"></div>
+        </div>
+      </div>
+      <div class="ag-split-screen" id="ag-split-screen">
+        <div class="ag-split-left" id="ag-split-left">
+          <div class="ag-zoom-target" id="ag-zoom-target"></div>
+        </div>
+        <div class="ag-split-right" id="ag-split-right"></div>
+      </div>
+      <div class="ag-title-overlay" id="ag-title-overlay">
+        <div class="ag-slide-number"><span id="ag-slide-number">01</span></div>
+        <div class="ag-slide-title"><h2 id="ag-slide-title">Track Title</h2></div>
+        <div class="ag-slide-description" id="ag-slide-description"></div>
+      </div>
+      <button type="button" class="ag-close-button" id="ag-close-btn" aria-label="Close">
+        <svg width="64" height="64" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M7.89873 16L6.35949 14.48L11.8278 9.08H0V6.92H11.8278L6.35949 1.52L7.89873 0L16 8L7.89873 16Z" fill="white" />
+        </svg>
+      </button>
+      <div class="ag-controls" id="ag-controls">
+        <div class="ag-percentage" id="ag-percentage">60%</div>
+        <div class="ag-switch">
+          <button type="button" class="ag-switch-btn" data-zoom="0.3"><span class="ag-indicator-dot"></span> ZOOM OUT</button>
+          <button type="button" class="ag-switch-btn ag-switch-btn-current" data-zoom="0.6"><span class="ag-indicator-dot"></span> NORMAL</button>
+          <button type="button" class="ag-switch-btn" data-zoom="1"><span class="ag-indicator-dot"></span> ZOOM IN</button>
+          <button type="button" class="ag-switch-btn" data-zoom="fit"><span class="ag-indicator-dot"></span> FIT</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Flip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Draggable.min.js"></script>
+    <script src="./theme-toggler.js"></script>
+    <script src="./artists-gallery.js"></script>
+  </body>
+</html>
